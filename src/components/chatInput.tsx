@@ -1,34 +1,41 @@
 'use client';
 import { useState } from 'react';
+import { FaArrowUp } from 'react-icons/fa'; 
 
 interface ChatInputProps {
-  onSend: (text: string) => void;
-  isLoading: boolean;
+  onSend: (msg: string) => void;
+  isLoading?: boolean;
+  isInitial: boolean; 
 }
 
-export default function ChatInput({ onSend, isLoading }: ChatInputProps) {
-  const [text, setText] = useState('');
+export default function ChatInput({ onSend, isLoading, isInitial }: ChatInputProps) {
+  const [message, setMessage] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim() || isLoading) return;
-    onSend(text);
-    setText('');
+      e.preventDefault();
+      const trimmedMessage = message.trim();
+      if (trimmedMessage && !isLoading) {
+          onSend(trimmedMessage);
+          setMessage('');
+      }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="chat-input">
-      <button type="submit" disabled={isLoading}>
-        {isLoading ? "..." : "إرسال"}
+    <form onSubmit={handleSubmit} className={`chat-input ${!isInitial ? 'active' : ''}`}>
+      <input type="text" value={message} onChange={(e) => setMessage(e.target.value)}
+        placeholder="أسالني أي شيء..." disabled={isLoading} dir="rtl"/>
+        
+      <button type="submit" className="send-btn" disabled={!message.trim() || isLoading}>
+        {isLoading ? 
+        (<span className="typing-dots">
+          <span>.</span>
+          <span>.</span>
+          <span>.</span>
+          </span>
+        ) : (
+          <FaArrowUp />
+        )}
       </button>
-
-      <input
-        type="text"
-        placeholder={isLoading ? "...جاري التحميل" : "...اكتب رسالتك"}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        disabled={isLoading}
-      />
     </form>
   );
 }
